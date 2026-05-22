@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Piezoeléctrico - TecNM Roque</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #050505;
+            --tile-bg: #0A0A0A;
+            --accent-color: #00F5FF;
+            --text-color: #F5F5F5;
+            --border-color: rgba(0, 245, 255, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Urbanist', sans-serif;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 50% 0%, rgba(0, 245, 255, 0.08) 0%, transparent 60%);
+        }
+
+        header {
+            text-align: center;
+            margin: 15px 0 25px 0;
+            width: 100%;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        header h1 span {
+            color: var(--accent-color);
+        }
+
+        header p {
+            color: #777;
+            font-size: 0.95rem;
+            margin-top: 5px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            width: 100%;
+            max-width: 500px; /* Tamaño perfecto para móviles y centrado en PC */
+        }
+
+        .card {
+            background-color: var(--tile-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+
+        .card h3 {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-bottom: 15px;
+            align-self: flex-start;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card h3 i {
+            color: var(--accent-color);
+        }
+
+        /* BOTÓN DE PISADA OPTIMIZADO PARA TOUCH */
+        .step-btn {
+            background: rgba(0, 245, 255, 0.02);
+            border: 2px solid var(--accent-color);
+            color: var(--accent-color);
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            font-size: 2.2rem;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 15px rgba(0, 245, 255, 0.1);
+        }
+
+        .step-btn:active {
+            transform: scale(0.92);
+            background: var(--accent-color);
+            color: #000;
+            box-shadow: 0 0 25px rgba(0, 245, 255, 0.4);
+        }
+
+        .counter-text {
+            font-size: 1rem;
+            color: #777;
+            margin-top: 12px;
+        }
+
+        .counter-text span {
+            color: #fff;
+            font-weight: bold;
+        }
+
+        /* DISPLAYS */
+        .value-display {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin: 5px 0;
+        }
+
+        .unit {
+            font-size: 1.1rem;
+            color: #fff;
+            font-weight: 400;
+        }
+
+        /* BATERÍA COMPACTA */
+        .battery-container {
+            width: 140px;
+            height: 35px;
+            border: 3px solid #222;
+            border-radius: 6px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 3px;
+            background: #000;
+        }
+
+        .battery-container::after {
+            content: '';
+            width: 6px;
+            height: 14px;
+            background: #222;
+            position: absolute;
+            right: -8px;
+            top: 8px;
+            border-radius: 0 3px 3px 0;
+        }
+
+        .battery-level {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(to right, #00C9FF, var(--accent-color));
+            border-radius: 2px;
+            transition: width 0.2s ease;
+        }
+
+        /* LISTAS */
+        .eq-list {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .eq-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255,255,255,0.01);
+            padding: 12px;
+            border-radius: 10px;
+            border-left: 3px solid #222;
+        }
+
+        .eq-item.active {
+            border-left-color: var(--accent-color);
+            background: rgba(0, 245, 255, 0.02);
+        }
+
+        .eq-item i {
+            font-size: 1.2rem;
+            color: #444;
+        }
+
+        .eq-item.active i {
+            color: var(--accent-color);
+        }
+
+        .eq-text {
+            font-size: 0.95rem;
+            color: #999;
+        }
+
+        .eq-text span {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 25px 0 10px 0;
+            font-size: 0.8rem;
+            color: #333;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Piezo <span>Smart</span></h1>
+        <p>Ingeniería en TICs • TecNM Roque</p>
+    </header>
+
+    <div class="dashboard">
+        <div class="card">
+            <h3><i class="fa-solid fa-shoe-prints"></i> Entrada Cinética</h3>
+            <button class="step-btn" id="stepBtn" onclick="triggerStep()">
+                <i class="fa-solid fa-bolt"></i>
+            </button>
+            <div class="counter-text">Pasos simulados: <span id="stepCount">0</span></div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fa-solid fa-chart-simple"></i> Energía Generada</h3>
+            <div class="value-display" id="joulesDisplay">0.0 <span class="unit">J</span></div>
+            <div class="counter-text">Potencia de salida: <span id="wattsDisplay" style="color:var(--accent-color)">0.00</span> W</div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fa-solid fa-battery-three-quarters"></i> Estado de Carga</h3>
+            <div class="battery-container">
+                <div class="battery-level" id="batteryLevel"></div>
+            </div>
+            <div class="counter-text">Capacitores al: <span id="percentageDisplay" style="color:#fff">0%</span></div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fa-solid fa-circle-check"></i> Eficiencia Útil</h3>
+            <div class="eq-list">
+                <div class="eq-item" id="eqLed">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <div class="eq-text">Lámpara LED: <span id="ledTime">0.0</span> s de iluminación</div>
+                </div>
+                <div class="eq-item" id="eqPhone">
+                    <i class="fa-solid fa-mobile-button"></i>
+                    <div class="eq-text">Smartphone: +<span id="phonePercent">0.000</span>% de carga</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Desarrollo de Emprendedores • 2026
+    </footer>
+
+    <script>
+        let steps = 0;
+        let joules = 0;
+        const JOULES_PER_STEP = 2.5;
+
+        function triggerStep() {
+            steps++;
+            joules += JOULES_PER_STEP;
+
+            document.getElementById('stepCount').innerText = steps;
+            document.getElementById('joulesDisplay').innerHTML = joules.toFixed(1) + ' <span class="unit">J</span>';
+            document.getElementById('wattsDisplay').innerText = (JOULES_PER_STEP * 0.45).toFixed(2);
+
+            let pct = Math.min((steps / 60) * 100, 100);
+            document.getElementById('batteryLevel').style.width = pct + '%';
+            document.getElementById('percentageDisplay').innerText = Math.round(pct) + '%';
+
+            let led = joules / 5;
+            document.getElementById('ledTime').innerText = led.toFixed(1);
+            if(led > 0) document.getElementById('eqLed').classList.add('active');
+
+            let phone = (joules / 45000) * 100;
+            document.getElementById('phonePercent').innerText = phone.toFixed(3);
+            if(phone > 0) document.getElementById('eqPhone').classList.add('active');
+            
+            // Retroalimentación háptica sutil si el teléfono lo soporta
+            if (navigator.vibrate) navigator.vibrate(15);
+        }
+    </script>
+</body>
+</html>
